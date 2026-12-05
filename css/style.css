@@ -1,0 +1,1978 @@
+/* ==================================================================================================
+   STYLE.CSS — KATALOG DEKRANASDA SIDOARJO  (versi beranotasi)
+
+   CARA MEMBACA FILE INI
+   - File ini disusun dalam 5 BLOK berurutan. Aturan CSS yang LEBIH BAWAH menang atas yang lebih atas
+     (selector sama). Jadi satu elemen bisa punya nilai di beberapa blok, tapi hanya satu yang berlaku.
+   - Penanda  ⚠ ditimpa Blok N  = nilai itu TIDAK berlaku (sudah ditimpa di Blok N). Ubah di Blok N.
+   - Aturan / baris TANPA penanda ⚠ = nilai yang SEDANG BERLAKU. Ubah di situ.
+   - Penanda ⚠ otomatis hanya mendeteksi selector yang sama persis; timpaan oleh selector lain
+     diberi catatan manual (mis. body vs body:not(.light), .go vs .login-box .go).
+   - Label di keterangan:  [WARNA] [FONT] [UKURAN] [JARAK] [BENTUK] [EFEK] [LAYOUT]
+   - Isi aturan tidak diubah dari file asli (hanya diberi komentar + dirapikan per baris),
+     kecuali tiga aturan baru untuk format harga accounting (cari "HARGA").
+
+   BLOK:  1 Dasar (halaman produk/koleksi aktif di sini)   2 Admin refresh (hampir semua ditimpa)
+          3 Admin minimal (sebagian ditimpa)               4 ★ Halaman PUBLIK modern minimalis (aktif)
+          5 ★ Admin & login final + @media HP (aktif)
+
+   CATATAN VARIABEL WARNA (:root)
+   Hanya  --accent  yang masih berpengaruh (tombol "Beli di Shopee"). --bg, --card, --text, --muted,
+   --pill tidak lagi berpengaruh karena semua pemakaiannya sudah ditimpa warna hex langsung di Blok 4/5.
+   Untuk mengganti warna, ubah hex pada selector terkait (lihat PETA CEPAT di bawah).
+
+   PETA CEPAT — mau ubah apa? (cari tulisan selector-nya dengan Ctrl+F, atau lompat ke baris yang tertera)
+   ------------------------------------------------------------------------------------------------
+   baris   89 | Blok 1 | Font seluruh situs                 | body — nama font; juga ubah <link> Google Fonts di index.html
+   baris 1495 | Blok 4 | Warna latar halaman publik         | body:not(.light) — background
+   baris 1495 | Blok 4 | Warna teks utama halaman publik    | body:not(.light) — color
+   baris 1499 | Blok 4 | Lebar kolom halaman publik         | .wrap — max-width
+   baris 1499 | Blok 4 | Jarak atas/bawah halaman publik    | .wrap — padding
+   baris 1505 | Blok 4 | Logo (ukuran, bingkai, bayangan)   | .logo
+   baris 1512 | Blok 4 | Judul katalog (h1)                 | h1
+   baris 1519 | Blok 4 | Bio / subtitle                     | .bio
+   baris  173 | Blok 1 | Ikon sosial (ukuran ikon)          | .social svg
+   baris 1525 | Blok 4 | Ikon sosial (warna, jarak)         | .social
+   baris 1533 | Blok 4 | Tab Home / Shop                    | .tabs
+   baris 1547 | Blok 4 | Tab aktif (warna)                  | .tabs a.on
+   baris 1553 | Blok 4 | Kartu link & koleksi               | .card — background, border, radius, padding
+   baris 1571 | Blok 4 | Judul & subtitle di kartu          | .card .t
+   baris 1583 | Blok 4 | Gambar sampul kartu                | .card img.cover
+   baris 1599 | Blok 4 | Tombol menu (hamburger)            | .mbtn
+   baris 1610 | Blok 4 | Panel menu                         | .mpanel
+   baris 1628 | Blok 4 | Pesan kosong / error               | .msg
+   baris  250 | Blok 1 | Halaman koleksi (latar blur)       | .sheet — background, blur
+   baris  269 | Blok 1 | Tombol kembali / bagikan           | .round
+   baris  291 | Blok 1 | Judul koleksi                      | .sheet h2
+   baris  304 | Blok 1 | Jumlah kolom & jarak produk        | .grid — grid-template-columns, gap
+   baris  312 | Blok 1 | Kartu produk                       | .prod
+   baris  338 | Blok 1 | Nama produk                        | .prod .pn
+   baris  351 | Blok 1 | HARGA produk (accounting)          | .prod .pp.price — rata kiri Rp, rata kanan angka
+   baris  360 | Blok 1 | Tombol "Beli di Shopee"            | .buy span — warna latar = --accent (Blok 4 :root)
+   baris 1484 | Blok 4 | Warna tombol beli (--accent)       | :root — --accent
+   baris 1782 | Blok 5 | Tampilan di HP (≤ 520px)           | @media(max-width:520px)
+   baris 1641 | Blok 5 | Warna latar halaman admin          | body.light
+   baris 1652 | Blok 5 | Panel admin & kotak login          | .admin-panel,.login-box
+   baris 1668 | Blok 5 | Judul "Content" admin              | .ah h2
+   baris 1688 | Blok 5 | Tombol tab Home/Shop admin         | .atabs button.on
+   baris 1699 | Blok 5 | Tombol Add link / Add collection   | .acts button.dk
+   baris 1707 | Blok 5 | Baris item admin                   | .row
+   baris 1737 | Blok 5 | Tombol Masuk (login)               | .login-box .go
+   baris 1748 | Blok 5 | Form tambah/edit (dialog)          | dialog
+
+   Catatan mobile: aturan @media(max-width:520px) di Blok 5 (paling bawah) berlaku untuk layar HP (≤ 520px).
+*/
+
+/* ==================================================================================================
+   BLOK 1 — DASAR (versi awal)
+   Masih AKTIF penuh di blok ini: halaman detail koleksi & produk (.sheet, .bar, .round, .grid, .prod,
+   .buy), font body, reset, ukuran ikon sosial, dan beberapa aturan admin yang tidak ditimpa.
+   Untuk halaman PUBLIK (header, tab, kartu, menu) sebagian besar nilai di sini sudah ditimpa Blok 4;
+   untuk ADMIN sudah ditimpa Blok 2, 3, 5 — perhatikan penanda ⚠.
+   ================================================================================================== */
+
+/* [WARNA] Variabel warna dasar. Nilai di sini hanya cadangan; versi akhir ada di Blok 4 :root. */
+:root{
+  --bg:#161616;  /* ⚠ ditimpa Blok 4 */
+  --card:#6b5f4d;  /* ⚠ ditimpa Blok 4 */
+  --text:#f6efe3;  /* ⚠ ditimpa Blok 4 */
+  --muted:#cfc6b6;  /* ⚠ ditimpa Blok 4 */
+  --pill:#7a7a7a;  /* ⚠ ditimpa Blok 4 */
+  --accent:#ee4d2d;  /* ⚠ ditimpa Blok 4 */
+  color-scheme:dark;  /* ⚠ ditimpa Blok 4 */
+  box-sizing:border-box;
+}
+/* Reset: lebar elemen sudah termasuk padding & border. */
+*,*::before,*::after{box-sizing:inherit}
+/* [FONT] Font seluruh situs (Space Grotesk, dimuat dari Google Fonts di index.html — ganti keduanya jika ingin font lain). */
+/* ⚠ background & color di sini ditimpa: halaman PUBLIK oleh body:not(.light) Blok 4, halaman ADMIN oleh body.light Blok 5. */
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+/* Mode admin. Class 'light' dipasang otomatis oleh js/app.js saat membuka #admin. Nilai aktif di Blok 5. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+body.light{
+  background:#f4f4f4;
+  color:#111;
+}
+/* Elemen berattribut hidden selalu disembunyikan. */
+[hidden]{display:none!important}
+/* Tombol & input memakai font yang sama dengan body. */
+button,input,textarea{font:inherit}
+/* [LAYOUT] Kolom isi halaman publik. max-width = lebar kolom (px). Nilai aktif di Blok 4 (padding HP di Blok 5). */
+.wrap{
+  max-width:480px;  /* ⚠ ditimpa Blok 4 */
+  margin:0 auto;
+  padding:80px 16px 48px;  /* ⚠ ditimpa Blok 4 */
+}
+/* (TIDAK DIPAKAI di template saat ini.) */
+.top{
+  display:flex;
+  justify-content:flex-end;
+  margin-bottom:8px;
+}
+/* (TIDAK DIPAKAI di template saat ini.) */
+.login{
+  background:transparent;
+  color:var(--text);
+  border:1.5px solid #8a8a8a;
+  border-radius:999px;
+  padding:8px 18px;
+  font-weight:500;
+  text-decoration:none;
+  font-size:15px;
+}
+/* Header profil: logo, judul, bio, ikon sosial, tab. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 4 (ubah di sana, bukan di sini) */
+header{
+  text-align:center;
+}
+/* [UKURAN] Logo profil bulat. Ukuran/bingkai aktif di Blok 4 (96px); HP 86px di Blok 5. */
+.logo{
+  width:120px;  /* ⚠ ditimpa Blok 4 */
+  height:120px;  /* ⚠ ditimpa Blok 4 */
+  border-radius:50%;
+  object-fit:cover;
+}
+/* [UKURAN][WARNA] Judul katalog. */
+h1{
+  font-size:28px;  /* ⚠ ditimpa Blok 4 */
+  line-height:1.15;
+  margin:20px 0 10px;  /* ⚠ ditimpa Blok 4 */
+  font-weight:600;
+}
+/* [UKURAN][WARNA] Bio / subtitle di bawah judul. max-width = lebar baris teks. */
+.bio{
+  font-size:17px;  /* ⚠ ditimpa Blok 4 */
+  line-height:1.45;  /* ⚠ ditimpa Blok 4 */
+  margin:0 auto;
+  max-width:360px;
+  white-space:pre-line;
+}
+/* [JARAK] Baris ikon sosial (Instagram, TikTok, Email, WhatsApp, Threads). */
+.social{
+  display:flex;
+  justify-content:center;
+  gap:22px;  /* ⚠ ditimpa Blok 4 */
+  margin:24px 0;  /* ⚠ ditimpa Blok 4 */
+}
+/* [WARNA] Warna ikon sosial & area klik (width/height). */
+.social a{
+  color:var(--text);  /* ⚠ ditimpa Blok 4 */
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+}
+/* [UKURAN] Ukuran gambar ikon sosial (width/height) dan ketebalan garis (stroke-width). AKTIF. */
+.social svg{
+  width:30px;
+  height:30px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+/* [WARNA][BENTUK] Wadah tab Home / Shop (pil). */
+.tabs{
+  display:inline-flex;
+  background:var(--pill);  /* ⚠ ditimpa Blok 4 */
+  border:2px solid #9a9a9a;  /* ⚠ ditimpa Blok 4 */
+  border-radius:999px;  /* ⚠ ditimpa Blok 4 */
+  padding:3px;  /* ⚠ ditimpa Blok 4 */
+  margin-bottom:24px;  /* ⚠ ditimpa Blok 4 */
+}
+/* [UKURAN][WARNA] Teks tab yang tidak aktif. */
+.tabs a{
+  padding:12px 28px;  /* ⚠ ditimpa Blok 4 */
+  border-radius:999px;
+  color:#111;  /* ⚠ ditimpa Blok 4 */
+  text-decoration:none;
+  font-weight:500;
+  font-size:17px;  /* ⚠ ditimpa Blok 4 */
+}
+/* [WARNA] Tab yang sedang aktif. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 4 (ubah di sana, bukan di sini) */
+.tabs a.on{
+  background:#000;
+  color:#fff;
+}
+/* [WARNA][BENTUK][JARAK] Kartu link (tab Home) dan kartu koleksi (tab Shop). */
+.card{
+  display:block;
+  background:var(--card);  /* ⚠ ditimpa Blok 4 */
+  border-radius:24px;  /* ⚠ ditimpa Blok 4 */
+  padding:16px;  /* ⚠ ditimpa Blok 4 */
+  margin-bottom:16px;  /* ⚠ ditimpa Blok 4 */
+  color:var(--text);  /* ⚠ ditimpa Blok 4 */
+  text-decoration:none;
+  text-align:center;  /* ⚠ ditimpa Blok 4 */
+}
+/* [UKURAN] Judul di kartu. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 4 (ubah di sana, bukan di sini) */
+.card .t{
+  font-size:19px;
+  font-weight:500;
+  margin:14px 0 2px;
+  line-height:1.25;
+}
+/* [UKURAN][WARNA] Subtitle / jumlah item di kartu. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 4 (ubah di sana, bukan di sini) */
+.card .s{
+  font-size:15px;
+  color:var(--muted);
+}
+/* [BENTUK] Gambar sampul kartu (rasio & sudut). */
+.card img.cover{
+  width:100%;
+  border-radius:14px;  /* ⚠ ditimpa Blok 4 */
+  display:block;
+  aspect-ratio:16/10;  /* ⚠ ditimpa Blok 4 */
+  object-fit:cover;
+}
+/* [WARNA] Placeholder bila gambar kosong (emoji; font-size = ukuran emoji). */
+.ph{
+  display:grid;
+  place-items:center;
+  background:#4d4436;  /* ⚠ ditimpa Blok 4 */
+  border-radius:14px;  /* ⚠ ditimpa Blok 4 */
+  aspect-ratio:16/10;
+  font-size:42px;
+}
+/* ★ HALAMAN DETAIL KOLEKSI (daftar produk) — overlay layar penuh. Semua aturan .sheet/.bar/.round/.grid/.prod/.buy di blok ini AKTIF. */
+/* [WARNA][EFEK] background = warna kaca abu-abu, backdrop-filter blur = tingkat blur. */
+.sheet{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:rgba(190,190,190,.82);
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  color:#111;
+  overflow-y:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 32px);
+}
+/* [LAYOUT] Baris tombol Kembali & Bagikan di atas halaman koleksi. */
+.bar{
+  display:flex;
+  justify-content:space-between;
+  max-width:480px;
+  margin:0 auto;
+}
+/* [WARNA][UKURAN] Tombol bulat Kembali / Bagikan. */
+.round{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  border:0;
+  background:#fff;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  color:#111;
+}
+/* [UKURAN] Ikon di dalam tombol bulat. */
+.round svg{
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+/* [UKURAN] Judul koleksi. */
+.sheet h2{
+  text-align:center;
+  font-size:26px;
+  margin:36px 0 2px;
+  font-weight:600;
+}
+/* [UKURAN] Teks jumlah item di bawah judul koleksi. */
+.sheet .n{
+  text-align:center;
+  margin:0 0 28px;
+  font-size:17px;
+}
+/* [LAYOUT] Grid produk. grid-template-columns = jumlah kolom (1fr 1fr = 2 kolom); gap = jarak antar kartu. */
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  max-width:480px;
+  margin:0 auto;
+}
+/* [WARNA][BENTUK] Kartu satu produk (putih, sudut membulat). */
+.prod{
+  background:#fff;
+  border-radius:22px;
+  overflow:hidden;
+  color:#111;
+  text-decoration:none;
+  display:flex;
+  flex-direction:column;
+}
+/* [BENTUK] Foto produk (rasio 1:1). */
+.prod img,.prod .ph{
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  display:block;
+  border-radius:0;
+}
+/* [JARAK] Area teks di dalam kartu produk. */
+.prod .b{
+  padding:12px 14px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  flex:1;
+}
+/* [UKURAN] Nama produk. */
+.prod .pn{
+  font-weight:600;
+  font-size:16px;
+  line-height:1.25;
+}
+/* [UKURAN][WARNA] Baris HARGA produk. Harga dengan angka diformat accounting oleh js/utils.js (lihat tiga aturan HARGA di bawah); */
+/* teks non-angka (mis. "Lihat harga di Shopee") tampil biasa memakai aturan ini. */
+.prod .pp{
+  color:#666;
+  font-size:15px;
+}
+/* HARGA — FORMAT ACCOUNTING: simbol "Rp" di kiri, angka di kanan (rata kanan), pemisah ribuan titik (150.000).
+   HTML-nya dibuat oleh js/components/ProductSheet.js. Jumlah desimal & simbol diatur di js/config.js (PRICE_DECIMALS, PRICE_SYMBOL). */
+.prod .pp.price{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.prod .pp.price .cur{flex:none}  /* [UKURAN][WARNA] simbol mata uang "Rp" */
+.prod .pp.price .amt{text-align:right;font-variant-numeric:tabular-nums}  /* angka: lebar digit sama agar rapi sejajar */
+/* [LAYOUT] Pembungkus tombol beli (selalu menempel di bawah kartu). */
+.buy{
+  margin-top:auto;
+  padding-top:10px;
+}
+/* [WARNA][BENTUK] Tombol "Beli di Shopee". Warna latar = var(--accent) → ubah --accent di Blok 4 :root. */
+.buy span{
+  display:block;
+  background:var(--accent);
+  color:#fff;
+  text-align:center;
+  border-radius:999px;
+  padding:9px 10px;
+  font-weight:600;
+  font-size:14px;
+}
+/* [LAYOUT] Posisi tombol menu pojok kanan atas. */
+.menu{
+  position:fixed;
+  top:calc(env(safe-area-inset-top,0px) + 12px);  /* ⚠ ditimpa Blok 4 */
+  right:12px;  /* ⚠ ditimpa Blok 4 */
+  z-index:10;
+}
+/* [WARNA][UKURAN] Tombol menu (hamburger). */
+.mbtn{
+  width:46px;  /* ⚠ ditimpa Blok 4 */
+  height:46px;  /* ⚠ ditimpa Blok 4 */
+  border-radius:50%;
+  border:1.5px solid #8a8a8a;  /* ⚠ ditimpa Blok 4 */
+  background:rgba(22,22,22,.85);  /* ⚠ ditimpa Blok 4 */
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  color:var(--text);  /* ⚠ ditimpa Blok 4 */
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+}
+/* [UKURAN] Ikon hamburger. */
+.mbtn svg{
+  width:24px;
+  height:24px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+}
+/* [WARNA][BENTUK] Panel menu yang terbuka (Login, Chat WhatsApp, Tutup tab). */
+.mpanel{
+  position:absolute;
+  right:0;
+  top:56px;
+  width:230px;  /* ⚠ ditimpa Blok 4 */
+  background:#2a2620;  /* ⚠ ditimpa Blok 4 */
+  border:1px solid #4d4436;  /* ⚠ ditimpa Blok 4 */
+  border-radius:20px;  /* ⚠ ditimpa Blok 4 */
+  padding:8px;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);  /* ⚠ ditimpa Blok 4 */
+}
+/* [UKURAN][WARNA] Item di dalam panel menu. */
+.mpanel a,.mpanel button{
+  display:block;
+  width:100%;
+  text-align:left;
+  background:none;
+  border:0;
+  color:var(--text);  /* ⚠ ditimpa Blok 4 */
+  text-decoration:none;
+  padding:13px 14px;
+  border-radius:12px;
+  font-size:16px;  /* ⚠ ditimpa Blok 4 */
+  cursor:pointer;
+}
+/* [EFEK] Item menu saat disorot. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 4 (ubah di sana, bukan di sini) */
+.mpanel a:hover,.mpanel button:hover{
+  background:#3a342b;
+}
+/* [UKURAN][WARNA] Catatan kecil di panel menu. */
+.mnote{
+  font-size:13px;
+  color:var(--muted);  /* ⚠ ditimpa Blok 4 */
+  padding:6px 14px 10px;
+  line-height:1.35;
+}
+/* [WARNA][BENTUK] Kotak pesan ("Belum ada koleksi", error, dll.). */
+.msg{
+  background:var(--card);  /* ⚠ ditimpa Blok 4 */
+  border-radius:20px;  /* ⚠ ditimpa Blok 4 */
+  padding:18px;
+  line-height:1.5;
+}
+/* [LAYOUT] Wadah halaman admin (lebar maksimum & jarak). */
+#adm{
+  max-width:720px;  /* ⚠ ditimpa Blok 5 */
+  margin:0 auto;
+  padding:16px 16px 56px;  /* ⚠ ditimpa Blok 5 */
+}
+/* Panel putih admin. Elemen ini juga punya class .admin-panel → nilai aktif ada di .admin-panel (Blok 5). */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.panel{
+  background:#fff;
+  border-radius:28px;
+  padding:22px;
+  box-shadow:0 1px 0 #e6e6e6;
+}
+/* [LAYOUT] Header panel admin (judul "Content" + tombol). */
+.ah{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;  /* ⚠ ditimpa Blok 2 */
+  gap:10px;
+  margin-bottom:16px;  /* ⚠ ditimpa Blok 3 */
+}
+/* [UKURAN] Judul "Content". */
+.ah h2{
+  margin:0;
+  font-size:28px;  /* ⚠ ditimpa Blok 5 */
+}
+/* [WARNA][BENTUK] Tombol kecil abu-abu (Lihat situs, Keluar, Edit profil, Tambah produk). */
+.ah a,.pill{
+  background:#ececec;  /* ⚠ ditimpa Blok 5 */
+  border:0;  /* ⚠ ditimpa Blok 5 */
+  color:#111;  /* ⚠ ditimpa Blok 5 */
+  border-radius:999px;  /* ⚠ ditimpa Blok 5 */
+  padding:10px 16px;  /* ⚠ ditimpa Blok 5 */
+  font-weight:500;
+  text-decoration:none;
+  cursor:pointer;
+  font-size:15px;  /* ⚠ ditimpa Blok 5 */
+}
+/* [LAYOUT] Blok profil di admin (foto + nama + tombol Edit profil). */
+.me{
+  display:flex;
+  gap:16px;  /* ⚠ ditimpa Blok 3 */
+  align-items:center;
+  margin-bottom:18px;
+}
+/* [UKURAN] Foto profil di admin. */
+.me img,.me .av{
+  width:72px;  /* ⚠ ditimpa Blok 3 */
+  height:72px;  /* ⚠ ditimpa Blok 3 */
+  border-radius:50%;
+  object-fit:cover;
+  background:#ddd;
+  flex:none;
+}
+/* [UKURAN] Nama katalog di admin. */
+.me b{
+  font-size:19px;  /* ⚠ ditimpa Blok 3 */
+  display:block;
+}
+/* [UKURAN][WARNA] Cuplikan bio di admin. */
+.me small{
+  color:#555;  /* ⚠ ditimpa Blok 3 */
+  display:block;
+  margin:2px 0 8px;  /* ⚠ ditimpa Blok 3 */
+  line-height:1.35;
+}
+/* [LAYOUT] Garis bawah baris tab Home / Shop admin. */
+.atabs{
+  display:flex;
+  gap:6px;  /* ⚠ ditimpa Blok 3 */
+  border-bottom:1px solid #e5e5e5;  /* ⚠ ditimpa Blok 3 */
+  margin-bottom:18px;  /* ⚠ ditimpa Blok 3 */
+}
+/* [UKURAN][WARNA] Tombol tab admin yang tidak aktif. */
+.atabs button{
+  background:none;
+  border:0;
+  border-bottom:3px solid transparent;
+  padding:10px 14px;  /* ⚠ ditimpa Blok 3 */
+  font-size:17px;  /* ⚠ ditimpa Blok 3 */
+  color:#777;  /* ⚠ ditimpa Blok 3 */
+  cursor:pointer;
+}
+/* [WARNA] Tab admin yang aktif. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.atabs button.on{
+  color:#111;
+  border-color:#111;
+}
+/* [LAYOUT] Baris dua tombol "Add collection" & "Add link". */
+.acts{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;  /* ⚠ ditimpa Blok 3 */
+  margin-bottom:18px;  /* ⚠ ditimpa Blok 3 */
+}
+/* [WARNA][BENTUK] Tombol "Add collection" (abu-abu). */
+.acts button{
+  border:0;  /* ⚠ ditimpa Blok 5 */
+  border-radius:999px;  /* ⚠ ditimpa Blok 3 */
+  padding:16px;  /* ⚠ ditimpa Blok 3 */
+  font-weight:600;  /* ⚠ ditimpa Blok 3 */
+  font-size:17px;  /* ⚠ ditimpa Blok 3 */
+  cursor:pointer;
+  background:#ececec;  /* ⚠ ditimpa Blok 5 */
+  color:#111;  /* ⚠ ditimpa Blok 5 */
+}
+/* [WARNA] Tombol gelap "Add link". */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.acts button.dk{
+  background:#141414;
+  color:#fff;
+}
+/* [WARNA][BENTUK][JARAK] Baris item (link / koleksi / produk) di admin. */
+.row{
+  display:flex;
+  align-items:center;
+  gap:12px;  /* ⚠ ditimpa Blok 3 */
+  border:1.5px solid #e6e6e6;  /* ⚠ ditimpa Blok 3 */
+  border-radius:24px;  /* ⚠ ditimpa Blok 3 */
+  padding:12px 14px;  /* ⚠ ditimpa Blok 3 */
+  margin-bottom:10px;  /* ⚠ ditimpa Blok 3 */
+  background:#fff;  /* ⚠ ditimpa Blok 5 */
+}
+/* Baris yang disembunyikan tampil pudar. */
+.row.off{opacity:.55}
+/* [UKURAN] Thumbnail kecil di baris admin. */
+.row .th{
+  width:48px;  /* ⚠ ditimpa Blok 3 */
+  height:48px;  /* ⚠ ditimpa Blok 3 */
+  border-radius:12px;  /* ⚠ ditimpa Blok 3 */
+  background:#f0f0f0;  /* ⚠ ditimpa Blok 5 */
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  flex:none;
+  font-size:22px;
+}
+/* Gambar thumbnail. */
+.row .th img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+/* Teks di baris admin. */
+.rt{
+  flex:1;
+  min-width:0;
+}
+/* [UKURAN] Judul item di baris admin. */
+.rt b{
+  display:block;
+  font-size:17px;  /* ⚠ ditimpa Blok 3 */
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+/* [UKURAN][WARNA] Keterangan item di baris admin (URL / jumlah item / HARGA). */
+.rt small{
+  color:#777;  /* ⚠ ditimpa Blok 3 */
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+/* Area tombol aksi di baris admin. */
+.ra{
+  display:flex;
+  gap:2px;
+  flex:none;
+}
+/* Tombol aksi di baris. */
+.ra button{
+  background:none;
+  border:0;
+  font-size:18px;
+  padding:8px;
+  cursor:pointer;
+  border-radius:10px;
+}
+.ra button:hover{background:#f0f0f0}
+/* [LAYOUT] Daftar produk yang dibuka di bawah satu koleksi (admin). */
+.sub{
+  margin:-2px 0 12px 22px;  /* ⚠ ditimpa Blok 3 */
+  padding-left:12px;
+  border-left:3px solid #e6e6e6;  /* ⚠ ditimpa Blok 2 */
+}
+/* [WARNA] Kotak "Belum ada ..." di admin. */
+.empty{
+  color:#777;  /* ⚠ ditimpa Blok 3 */
+  text-align:center;
+  padding:20px;  /* ⚠ ditimpa Blok 3 */
+}
+/* [LAYOUT] Kotak login: lebar maksimum, jarak dari atas, padding. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.login-box{
+  max-width:380px;
+  margin:12vh auto 0;
+  background:#fff;
+  border-radius:28px;
+  padding:28px;
+}
+/* [UKURAN] Judul "Login Admin". */
+.login-box h2{
+  margin:0 0 4px;
+  font-size:26px;  /* ⚠ ditimpa Blok 5 */
+}
+/* [UKURAN][WARNA] Teks pengantar login. */
+.login-box p{
+  margin:0 0 18px;
+  color:#666;  /* ⚠ ditimpa Blok 5 */
+}
+/* [UKURAN] Label form. */
+label{
+  display:block;
+  font-weight:500;
+  margin:12px 0 6px;
+  font-size:15px;
+}
+/* Kolom isian form (dasar). */
+input[type=text],input[type=url],input[type=email],input[type=password],textarea{
+  width:100%;
+  border:1.5px solid #d6d6d6;  /* ⚠ ditimpa Blok 3 */
+  border-radius:14px;  /* ⚠ ditimpa Blok 3 */
+  padding:12px 14px;
+  background:#fff;  /* ⚠ ditimpa Blok 5 */
+  color:#111;  /* ⚠ ditimpa Blok 5 */
+}
+/* Kolom teks panjang. */
+textarea{
+  min-height:90px;
+  resize:vertical;
+}
+/* Tombol "Masuk" (hanya dipakai di login). Nilai aktif ada di .login-box .go (Blok 3 & 5). */
+.go{
+  width:100%;
+  margin-top:18px;  /* ⚠ ditimpa Blok 3 */
+  border:0;  /* ⚠ ditimpa Blok 3 */
+  border-radius:999px;  /* ⚠ ditimpa Blok 5 */
+  padding:15px;
+  background:#6c2bd9;  /* ⚠ ditimpa Blok 5 */
+  color:#fff;  /* ⚠ ditimpa Blok 5 */
+  font-weight:600;  /* ⚠ ditimpa Blok 3 */
+  font-size:17px;  /* ⚠ ditimpa Blok 3 */
+  cursor:pointer;
+}
+.go[disabled]{opacity:.6}
+/* [WARNA] Pesan error. */
+.err{
+  color:#b00020;
+  margin-top:12px;
+  min-height:1.2em;
+  font-size:15px;
+}
+/* [WARNA][BENTUK] Jendela form Tambah/Edit (link, koleksi, produk, profil). */
+dialog{
+  border:0;  /* ⚠ ditimpa Blok 3 */
+  border-radius:26px;  /* ⚠ ditimpa Blok 3 */
+  padding:24px;  /* ⚠ ditimpa Blok 3 */
+  width:min(480px,calc(100% - 24px));
+  max-height:88vh;
+  color:#111;
+  background:#fff;  /* ⚠ ditimpa Blok 5 */
+}
+/* [WARNA] Latar gelap di belakang jendela form. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+dialog::backdrop{
+  background:rgba(0,0,0,.5);
+}
+/* [UKURAN] Judul jendela form. */
+dialog h3{
+  margin:0 0 4px;
+  font-size:22px;  /* ⚠ ditimpa Blok 3 */
+}
+.fr{
+  display:flex;
+  gap:8px;
+  margin-top:6px;
+}
+.fr input[type=file]{
+  font-size:14px;
+  max-width:48%;
+}
+/* [LAYOUT] Baris tombol Batal / Simpan. */
+.dl{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+/* [WARNA][BENTUK] Tombol Batal. */
+.dl button{
+  flex:1;
+  border:0;
+  border-radius:999px;  /* ⚠ ditimpa Blok 3 */
+  padding:14px;
+  font-weight:600;
+  cursor:pointer;
+  background:#ececec;  /* ⚠ ditimpa Blok 5 */
+  color:#111;
+}
+/* [WARNA] Tombol Simpan. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.dl button.go2{
+  background:#141414;
+  color:#fff;
+}
+/* [WARNA] Garis fokus keyboard (aksesibilitas). */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:3px solid #ffb020;
+  outline-offset:2px;
+}
+
+/* ==================================================================================================
+   BLOK 2 — ADMIN REFRESH
+   Sebagian besar ditimpa Blok 3 & 5. Yang TANPA penanda ⚠ masih berlaku (mis. drag, menu baris ⋯,
+   animasi, header dialog). Untuk mengubah tampilan admin lebih aman edit langsung di Blok 5.
+   ================================================================================================== */
+
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+body.light{
+  background:radial-gradient(circle at 12% 8%,#fff 0,#f6f5f4 42%,#efefef 100%);
+  color:#171717;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+#adm{
+  max-width:760px;
+  padding:clamp(22px,5vh,54px) 16px 56px;
+  min-height:100vh;
+}
+/* [WARNA][BENTUK] Kartu putih panel admin & kotak login (bingkai, sudut, bayangan). */
+.admin-panel,.login-box{
+  background:rgba(255,255,255,.94);  /* ⚠ ditimpa Blok 5 */
+  border:1px solid rgba(20,20,20,.045);  /* ⚠ ditimpa Blok 5 */
+  border-radius:30px;  /* ⚠ ditimpa Blok 5 */
+  box-shadow:0 18px 60px rgba(25,20,15,.055);  /* ⚠ ditimpa Blok 5 */
+  color:#171717;
+}
+/* [JARAK] Padding panel admin. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.admin-panel{
+  padding:clamp(20px,3.2vw,30px);
+}
+.login-box{
+  width:100%;
+  max-width:520px;  /* ⚠ ditimpa Blok 5 */
+  margin:clamp(34px,12vh,110px) auto 0;  /* ⚠ ditimpa Blok 5 */
+  padding:clamp(26px,5vw,38px);  /* ⚠ ditimpa Blok 5 */
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.login-box h2{
+  font-size:30px;
+  letter-spacing:-.8px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.login-box p{
+  line-height:1.5;
+}
+/* [WARNA] Tautan "← Kembali ke katalog". */
+.login-box a{
+  color:#8652ce;  /* ⚠ ditimpa Blok 5 */
+  text-decoration:none;  /* ⚠ ditimpa Blok 3 */
+  font-weight:500;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.login-box a:hover{
+  text-decoration:underline;
+}
+/* Tombol "Masuk" (hanya dipakai di login). Nilai aktif ada di .login-box .go (Blok 3 & 5). */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.go{
+  background:linear-gradient(110deg,#7436dc,#5720c5);
+  box-shadow:0 8px 20px rgba(103,43,207,.18);
+  transition:transform .2s,box-shadow .2s;
+}
+.go:hover{
+  transform:translateY(-1px);
+  box-shadow:0 11px 24px rgba(103,43,207,.25);
+}
+.ah{
+  align-items:center;
+  margin-bottom:20px;  /* ⚠ ditimpa Blok 3 */
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.ah h2{
+  letter-spacing:-.7px;
+}
+/* [LAYOUT] Pembungkus tombol "Lihat situs" & "Keluar". */
+.head-actions{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.ah a,.pill{
+  transition:background .18s,transform .18s;
+}
+/* [EFEK] Tombol kecil saat disorot. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.ah a:hover,.pill:hover{
+  background:#e1e1e1;
+  transform:translateY(-1px);
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.me{
+  padding:4px 0 18px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.me img,.me .av{
+  box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.me b{
+  letter-spacing:-.25px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.atabs{
+  gap:12px;
+  margin-bottom:20px;
+}
+.atabs button{
+  padding:12px 16px;  /* ⚠ ditimpa Blok 3 */
+  transition:color .18s,border-color .18s;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.acts{
+  gap:12px;
+  margin-bottom:18px;
+}
+.acts button{transition:transform .18s,box-shadow .18s,background .18s}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.acts button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 7px 18px rgba(0,0,0,.07);
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.acts button.dk{
+  background:linear-gradient(110deg,#202020,#080808);
+}
+.row{
+  position:relative;
+  gap:10px;  /* ⚠ ditimpa Blok 3 */
+  border-color:#e9e9e9;  /* ⚠ ditimpa Blok 5 */
+  border-radius:22px;  /* ⚠ ditimpa Blok 3 */
+  padding:11px 12px;  /* ⚠ ditimpa Blok 3 */
+  margin-bottom:10px;  /* ⚠ ditimpa Blok 3 */
+  transition:border-color .18s,box-shadow .18s,transform .18s;
+}
+/* [EFEK] Baris saat disorot. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.row:hover{
+  border-color:#d6d0e2;
+  box-shadow:0 5px 18px rgba(20,20,20,.045);
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.row .th{
+  width:48px;
+  height:48px;
+  border-radius:13px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.rt b{
+  font-size:16px;
+  letter-spacing:-.15px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.rt small{
+  font-size:12px;
+}
+/* Pegangan ⠿ untuk drag urutan. */
+.drag-grip{
+  color:#b7b7b7;  /* ⚠ ditimpa Blok 3 */
+  font-size:20px;  /* ⚠ ditimpa Blok 3 */
+  cursor:grab;
+  user-select:none;
+  line-height:1;
+  padding:4px 0;
+}
+.drag-grip:active{cursor:grabbing}
+.sortable-item{
+  border-radius:22px;
+  transition:opacity .18s,transform .18s;
+}
+.sortable-item.dragging{
+  opacity:.38;
+  transform:scale(.985);
+}
+/* [UKURAN][WARNA] Petunjuk "Geser baris untuk mengatur urutan". */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.drag-hint{
+  font-size:12px;
+  color:#999;
+  margin:-6px 0 10px 4px;
+}
+/* Area tombol aksi di baris admin. */
+.ra{align-items:center}
+.ra>button,.more-btn{
+  width:34px;  /* ⚠ ditimpa Blok 3 */
+  height:34px;  /* ⚠ ditimpa Blok 3 */
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  color:#777;  /* ⚠ ditimpa Blok 3 */
+  font-size:18px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.ra>button:hover,.more-btn:hover{
+  background:#f1eff5;
+}
+.row-menu-wrap{position:relative}
+.more-btn{
+  border:0;
+  background:transparent;
+  cursor:pointer;
+  font-size:24px;
+  line-height:1;
+}
+/* [WARNA][BENTUK] Menu kecil ⋯ (Sembunyikan / Edit / Hapus). */
+.row-menu{
+  position:absolute;
+  z-index:15;
+  right:0;
+  top:38px;
+  width:156px;
+  padding:6px;
+  background:#fff;  /* ⚠ ditimpa Blok 5 */
+  border:1px solid #eee;
+  border-radius:15px;  /* ⚠ ditimpa Blok 3 */
+  box-shadow:0 12px 35px rgba(0,0,0,.13);  /* ⚠ ditimpa Blok 3 */
+  animation:menuIn .14s ease-out;
+}
+/* Item di menu ⋯. */
+.row-menu button{
+  display:block;
+  width:100%;
+  border:0;
+  background:transparent;
+  text-align:left;
+  padding:10px 11px;
+  border-radius:10px;
+  font-size:13px;  /* ⚠ ditimpa Blok 3 */
+  color:#333;
+  cursor:pointer;
+}
+/* [EFEK] Item menu ⋯ saat disorot. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.row-menu button:hover{
+  background:#f4f2f7;
+}
+.row-menu button.danger{color:#c43d49}
+@keyframes menuIn{
+  from{opacity:0;transform:translateY(-4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.sub{
+  margin:0 0 14px 24px;  /* ⚠ ditimpa Blok 3 */
+  padding:4px 0 4px 14px;  /* ⚠ ditimpa Blok 3 */
+  border-left:2px solid #e9e5ef;
+}
+.add-product{margin:2px 0 8px}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.empty{
+  background:#fafafa;
+  border:1px dashed #e4e4e4;
+  border-radius:18px;
+  padding:24px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.login-box input[type=email],.login-box input[type=password]{
+  height:49px;
+  border-radius:15px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+.login-box .err{
+  font-size:13px;
+}
+dialog{
+  box-shadow:0 24px 80px rgba(0,0,0,.18);  /* ⚠ ditimpa Blok 3 */
+  animation:dialogIn .18s ease-out;
+}
+@keyframes dialogIn{
+  from{opacity:0;transform:translateY(8px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.dialog-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  margin-bottom:16px;
+}
+.dialog-head h3{margin:3px 0 0}
+.eyebrow{
+  font-size:10px;  /* ⚠ ditimpa Blok 3 */
+  letter-spacing:1.4px;  /* ⚠ ditimpa Blok 3 */
+  color:#9678bd;  /* ⚠ ditimpa Blok 3 */
+  font-weight:700;
+}
+/* Tombol × di pojok jendela form. */
+.dialog-x{
+  width:34px;
+  height:34px;
+  border:0;  /* ⚠ ditimpa Blok 3 */
+  border-radius:50%;
+  background:#f1f1f1;  /* ⚠ ditimpa Blok 5 */
+  color:#555;  /* ⚠ ditimpa Blok 3 */
+  font-size:23px;
+  cursor:pointer;
+}
+.optional,.field-note{
+  font-size:12px;
+  color:#888;
+  font-weight:400;
+}
+.field-note{
+  margin:7px 0 0;
+  line-height:1.45;
+}
+select{
+  width:100%;
+  border:1.5px solid #d6d6d6;  /* ⚠ ditimpa Blok 3 */
+  border-radius:14px;  /* ⚠ ditimpa Blok 3 */
+  padding:12px 14px;
+  background:#fff;  /* ⚠ ditimpa Blok 5 */
+  color:#111;  /* ⚠ ditimpa Blok 5 */
+  font:inherit;
+}
+
+@media(max-width:520px){
+  /* [LAYOUT] Wadah halaman admin (lebar maksimum & jarak). */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+  #adm{
+    padding:14px 10px 36px;
+  }
+  /* [JARAK] Padding panel admin. */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+  .admin-panel{
+    padding:18px 14px;
+    border-radius:24px;
+  }
+  /* [UKURAN] Judul "Content". */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+  .ah h2{
+    font-size:25px;
+  }
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+  .ah a,.ah .pill{
+    padding:9px 12px;
+    font-size:13px;
+  }
+  /* [LAYOUT] Blok profil di admin (foto + nama + tombol Edit profil). */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+  .me{
+    gap:12px;
+  }
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+  .me img{
+    width:62px;
+    height:62px;
+  }
+  /* [WARNA][BENTUK] Tombol "Add collection" (abu-abu). */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+  .acts button{
+    padding:14px 8px;
+    font-size:14px;
+  }
+  /* [WARNA][BENTUK][JARAK] Baris item (link / koleksi / produk) di admin. */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+  .row{
+    gap:7px;
+    padding:9px;
+  }
+  /* [UKURAN] Thumbnail kecil di baris admin. */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+  .row .th{
+    width:42px;
+    height:42px;
+  }
+  /* [UKURAN] Judul item di baris admin. */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+  .rt b{
+    font-size:14px;
+  }
+  /* [UKURAN][WARNA] Keterangan item di baris admin (URL / jumlah item / HARGA). */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+  .rt small{
+    font-size:11px;
+  }
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+  .ra>button,.more-btn{
+    width:30px;
+    height:30px;
+  }
+  /* Pegangan ⠿ untuk drag urutan. */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 3 (ubah di sana, bukan di sini) */
+  .drag-grip{
+    font-size:17px;
+  }
+}
+
+/* ==================================================================================================
+   BLOK 3 — ADMIN MINIMAL (editorial netral)
+   Sebagian ditimpa Blok 5. Yang TANPA penanda ⚠ masih berlaku.
+   ================================================================================================== */
+
+body.light{
+  --admin-bg:#f7f7f5;
+  background:var(--admin-bg);  /* ⚠ ditimpa Blok 5 */
+  color:#20201f;  /* ⚠ ditimpa Blok 5 */
+  background-image:none;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+#adm{
+  max-width:760px;
+  padding:clamp(18px,4vh,42px) 16px 56px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.admin-panel,.login-box{
+  background:#fff;
+  border:1px solid #ececea;
+  border-radius:24px;
+  box-shadow:0 8px 32px rgba(25,25,20,.035);
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.admin-panel{
+  padding:clamp(20px,3vw,28px);
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.login-box{
+  max-width:420px;
+  margin:clamp(44px,15vh,130px) auto 0;
+  padding:34px;
+}
+/* [LAYOUT] Header panel admin (judul "Content" + tombol). */
+.ah{margin-bottom:22px}
+/* [UKURAN][WARNA] Judul "Content" & "Login Admin". */
+.ah h2,.login-box h2{
+  font-size:26px;  /* ⚠ ditimpa Blok 5 */
+  letter-spacing:-.9px;
+  font-weight:600;
+}
+.ah a,.pill{
+  background:#f4f4f2;  /* ⚠ ditimpa Blok 5 */
+  color:#333;  /* ⚠ ditimpa Blok 5 */
+  border:1px solid #eeeeeb;  /* ⚠ ditimpa Blok 5 */
+  border-radius:999px;  /* ⚠ ditimpa Blok 5 */
+  padding:9px 14px;  /* ⚠ ditimpa Blok 5 */
+  font-size:13px;  /* ⚠ ditimpa Blok 5 */
+  transition:background .18s,border-color .18s;
+}
+.ah a:hover,.pill:hover{
+  background:#ebebe8;  /* ⚠ ditimpa Blok 5 */
+  border-color:#e2e2de;  /* ⚠ ditimpa Blok 5 */
+  transform:none;
+}
+/* [LAYOUT] Blok profil di admin (foto + nama + tombol Edit profil). */
+.me{
+  gap:14px;
+  padding:2px 0 20px;
+}
+.me img,.me .av{
+  width:64px;
+  height:64px;
+  box-shadow:none;
+}
+/* [UKURAN] Nama katalog di admin. */
+.me b{
+  font-size:17px;
+  letter-spacing:-.35px;
+  font-weight:600;
+}
+/* [UKURAN][WARNA] Cuplikan bio di admin. */
+.me small{
+  font-size:12px;
+  color:#858580;
+  margin:3px 0 9px;
+}
+.atabs{
+  gap:20px;
+  border-bottom:1px solid #eeefec;
+  margin-bottom:18px;
+}
+/* [UKURAN][WARNA] Tombol tab admin yang tidak aktif. */
+.atabs button{
+  padding:10px 5px 12px;
+  font-size:14px;
+  color:#92928c;
+  border-bottom-width:2px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.atabs button.on{
+  color:#222;
+  border-color:#222;
+}
+/* [LAYOUT] Baris dua tombol "Add collection" & "Add link". */
+.acts{
+  gap:10px;
+  margin-bottom:18px;
+}
+.acts button{
+  padding:14px 16px;
+  border:1px solid #eaeae7;  /* ⚠ ditimpa Blok 5 */
+  border-radius:12px;
+  background:#f7f7f5;  /* ⚠ ditimpa Blok 5 */
+  color:#292927;  /* ⚠ ditimpa Blok 5 */
+  font-size:14px;
+  font-weight:500;
+  box-shadow:none;
+}
+.acts button:hover{
+  background:#efefec;
+  transform:translateY(-1px);
+  box-shadow:none;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.acts button.dk{
+  background:#242422;
+  color:#fff;
+  border-color:#242422;
+}
+/* [EFEK] Tombol gelap saat disorot. */
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.acts button.dk:hover{
+  background:#080808;
+}
+.drag-hint{
+  font-size:11px;
+  color:#a1a19b;  /* ⚠ ditimpa Blok 5 */
+  margin:0 0 10px 3px;
+}
+.row{
+  border:1px solid #ededeb;
+  border-radius:16px;
+  padding:10px 12px;
+  margin-bottom:8px;
+  gap:11px;
+  box-shadow:none;
+  background:#fff;  /* ⚠ ditimpa Blok 5 */
+}
+.row:hover{
+  border-color:#dcdcd7;  /* ⚠ ditimpa Blok 5 */
+  box-shadow:0 4px 14px rgba(20,20,20,.025);  /* ⚠ ditimpa Blok 5 */
+  transform:none;
+}
+.row .th{
+  width:44px;
+  height:44px;
+  border-radius:11px;
+  background:#f5f5f2;  /* ⚠ ditimpa Blok 5 */
+}
+/* [UKURAN] Judul item di baris admin. */
+.rt b{
+  font-size:14px;
+  font-weight:550;
+  letter-spacing:-.15px;
+  color:#292927;
+}
+/* [UKURAN][WARNA] Keterangan item di baris admin (URL / jumlah item / HARGA). */
+.rt small{
+  font-size:11px;
+  color:#999994;
+}
+/* Pegangan ⠿ untuk drag urutan. */
+.drag-grip{
+  font-size:17px;
+  color:#c3c3bd;
+}
+.ra>button,.more-btn{
+  width:32px;
+  height:32px;
+  color:#898982;
+}
+.ra>button:hover,.more-btn:hover{background:#f5f5f2}
+.row-menu{
+  border-color:#ecece8;  /* ⚠ ditimpa Blok 5 */
+  border-radius:13px;
+  box-shadow:0 10px 28px rgba(0,0,0,.09);
+}
+/* Item di menu ⋯. */
+.row-menu button{font-size:12px}
+/* [LAYOUT] Daftar produk yang dibuka di bawah satu koleksi (admin). */
+.sub{
+  border-color:#eaeae6;
+  margin:0 0 12px 20px;
+  padding:3px 0 3px 12px;
+}
+/* [WARNA] Kotak "Belum ada ..." di admin. */
+.empty{
+  background:#fafaf8;
+  border:1px dashed #e7e7e2;
+  border-radius:14px;
+  color:#92928c;
+  padding:22px;
+  font-size:13px;
+}
+.login-box h2{margin-bottom:5px}
+.login-box p{
+  font-size:13px;
+  color:#888883;  /* ⚠ ditimpa Blok 5 */
+  line-height:1.55;
+  margin-bottom:22px;
+}
+.login-box label{
+  font-size:12px;
+  color:#555550;
+  margin:15px 0 7px;
+}
+.login-box input[type=email],.login-box input[type=password]{
+  height:46px;
+  border:1px solid #e4e4e0;  /* ⚠ ditimpa Blok 5 */
+  border-radius:11px;  /* ⚠ ditimpa Blok 5 */
+  background:#fcfcfb;  /* ⚠ ditimpa Blok 5 */
+  padding:0 13px;
+  font-size:14px;
+  transition:border-color .18s,box-shadow .18s;
+}
+.login-box input:focus,select:focus,dialog input:focus,dialog textarea:focus{
+  outline:none;
+  border-color:#a8a8a0;
+  box-shadow:0 0 0 3px rgba(40,40,30,.055);
+}
+/* [WARNA][BENTUK] Tombol "Masuk" di halaman login. */
+.login-box .go{
+  height:46px;
+  margin-top:22px;
+  border:0;
+  border-radius:11px;  /* ⚠ ditimpa Blok 5 */
+  background:#242422;  /* ⚠ ditimpa Blok 5 */
+  box-shadow:none;  /* ⚠ ditimpa Blok 5 */
+  font-size:14px;
+  font-weight:500;
+  transition:background .18s;
+}
+/* [EFEK] Tombol Masuk saat disorot. */
+.login-box .go:hover{
+  background:#080808;  /* ⚠ ditimpa Blok 5 */
+  transform:none;
+  box-shadow:none;
+}
+.login-box a{
+  color:#777770;  /* ⚠ ditimpa Blok 5 */
+  font-size:12px;
+  text-decoration:none;
+}
+.login-box a:hover{
+  color:#222;
+  text-decoration:underline;
+}
+.login-box .err{font-size:12px}
+dialog{
+  border:1px solid #ecece8;
+  border-radius:20px;
+  box-shadow:0 18px 60px rgba(0,0,0,.12);
+  padding:24px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+dialog::backdrop{
+  background:rgba(20,20,18,.34);
+  backdrop-filter:blur(3px);
+}
+/* [UKURAN] Judul jendela form. */
+dialog h3{
+  font-size:19px;
+  letter-spacing:-.4px;
+}
+.eyebrow{
+  font-size:9px;
+  letter-spacing:1.2px;
+  color:#999990;
+}
+.dialog-x{
+  background:#f4f4f1;  /* ⚠ ditimpa Blok 5 */
+  color:#666;
+  border:1px solid #ecece8;
+}
+/* [WARNA][BENTUK] Semua kolom isian & dropdown di form/login (versi akhir). */
+select,input[type=text],input[type=url],input[type=email],input[type=password],textarea{
+  border:1px solid #e4e4e0;
+  border-radius:11px;
+}
+.dl button{
+  border-radius:11px;
+  background:#f2f2ef;  /* ⚠ ditimpa Blok 5 */
+  font-size:13px;
+}
+/* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+.dl button.go2{
+  background:#242422;
+}
+
+@media(max-width:520px){
+  /* [LAYOUT] Wadah halaman admin (lebar maksimum & jarak). */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+  #adm{
+    padding:12px 10px 32px;
+  }
+  /* [JARAK] Padding panel admin. */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+  .admin-panel{
+    padding:18px 14px;
+    border-radius:20px;
+  }
+  /* [LAYOUT] Kotak login: lebar maksimum, jarak dari atas, padding. */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+  .login-box{
+    margin:9vh auto 0;
+    padding:26px 22px;
+    border-radius:20px;
+  }
+  /* [UKURAN] Judul "Content". */
+  /* ⚠ SEMUA nilai di aturan ini DITIMPA aturan yang sama di Blok 5 (ubah di sana, bukan di sini) */
+  .ah h2{
+    font-size:23px;
+  }
+  .ah a,.ah .pill{
+    padding:8px 11px;
+    font-size:12px;
+  }
+  /* [WARNA][BENTUK] Tombol "Add collection" (abu-abu). */
+  .acts button{
+    padding:13px 8px;
+    font-size:13px;
+    border-radius:11px;
+  }
+  /* [WARNA][BENTUK][JARAK] Baris item (link / koleksi / produk) di admin. */
+  .row{
+    border-radius:14px;
+    padding:9px;
+  }
+}
+
+/* ==================================================================================================
+   BLOK 4 — ★ HALAMAN PUBLIK (MODERN MINIMALIS) — INI YANG BERLAKU untuk header, tab, kartu, menu.
+   Warna/ukuran/jarak tampilan publik paling mudah diubah dari blok ini.
+   ================================================================================================== */
+
+/* ★ VARIABEL WARNA AKTIF. */
+/* [WARNA] Hanya --accent yang masih berpengaruh (tombol "Beli di Shopee"). --bg --card --text --muted --pill tidak lagi dipakai */
+/* (semua pemakaiannya ditimpa hex langsung). color-scheme: light = kontrol form bawaan browser bertema terang. */
+:root{
+  --bg:#f6f6f4;
+  --card:#ffffff;
+  --text:#20201f;
+  --muted:#85857f;
+  --pill:#efefec;
+  --accent:#242422;
+  color-scheme:light;
+}
+/* ★ LATAR & TEKS HALAMAN PUBLIK. [WARNA] background = warna latar situs, color = warna teks dasar. */
+/* (--bg & --text di :root TIDAK dipakai di sini; ubah hex langsung.) */
+body:not(.light){
+  background:#f6f6f4;
+  color:#20201f;
+}
+.wrap{
+  max-width:480px;
+  padding:64px 16px 48px;
+}
+/* Header profil: logo, judul, bio, ikon sosial, tab. */
+header{text-align:center}
+.logo{
+  width:96px;
+  height:96px;
+  border:1px solid #e9e9e5;
+  box-shadow:0 5px 20px rgba(20,20,15,.06);
+}
+/* [UKURAN][WARNA] Judul katalog. */
+h1{
+  font-size:25px;
+  letter-spacing:-.65px;
+  margin:18px 0 6px;
+  color:#20201f;
+}
+/* [UKURAN][WARNA] Bio / subtitle di bawah judul. max-width = lebar baris teks. */
+.bio{
+  font-size:14px;
+  color:#85857f;
+  line-height:1.55;
+}
+/* [JARAK] Baris ikon sosial (Instagram, TikTok, Email, WhatsApp, Threads). */
+.social{
+  gap:16px;
+  margin:20px 0;
+}
+/* [WARNA] Warna ikon sosial & area klik (width/height). */
+.social a{color:#55554f}
+.social a:hover{color:#111}
+/* [WARNA][BENTUK] Wadah tab Home / Shop (pil). */
+.tabs{
+  background:#eeefec;
+  border:1px solid #e7e7e3;
+  border-radius:999px;
+  padding:3px;
+  margin-bottom:20px;
+}
+/* [UKURAN][WARNA] Teks tab yang tidak aktif. */
+.tabs a{
+  font-size:14px;
+  padding:9px 23px;
+  color:#777770;
+}
+/* [WARNA] Tab yang sedang aktif. */
+.tabs a.on{
+  background:#242422;
+  color:#fff;
+  box-shadow:0 2px 5px rgba(0,0,0,.12);
+}
+/* [WARNA][BENTUK][JARAK] Kartu link (tab Home) dan kartu koleksi (tab Shop). */
+.card{
+  background:#fff;
+  color:#242422;
+  border:1px solid #e9e9e5;
+  border-radius:16px;
+  padding:15px;
+  margin-bottom:10px;
+  text-align:left;
+  box-shadow:0 2px 8px rgba(20,20,15,.018);
+  transition:border-color .18s,transform .18s,box-shadow .18s;
+}
+/* [EFEK] Kartu saat disorot mouse. */
+.card:hover{
+  border-color:#d8d8d1;
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(20,20,15,.05);
+}
+/* [UKURAN] Judul di kartu. */
+.card .t{
+  font-size:15px;
+  font-weight:600;
+  margin:0 0 4px;
+  line-height:1.35;
+}
+/* [UKURAN][WARNA] Subtitle / jumlah item di kartu. */
+.card .s{
+  font-size:12px;
+  color:#8b8b84;
+}
+/* [BENTUK] Gambar sampul kartu (rasio & sudut). */
+.card img.cover{
+  aspect-ratio:16/9;
+  border-radius:11px;
+  margin-bottom:12px;
+}
+/* [WARNA] Placeholder bila gambar kosong (emoji; font-size = ukuran emoji). */
+.ph{
+  background:#f3f3ef;
+  color:#777;
+  border-radius:11px;
+}
+.menu{
+  top:18px;
+  right:18px;
+}
+/* [WARNA][UKURAN] Tombol menu (hamburger). */
+.mbtn{
+  width:42px;
+  height:42px;
+  border:1px solid #e4e4df;
+  background:rgba(255,255,255,.9);
+  color:#292927;
+  box-shadow:0 3px 12px rgba(0,0,0,.04);
+}
+/* [EFEK] Tombol menu saat disorot. */
+.mbtn:hover{background:#f2f2ee}
+/* [WARNA][BENTUK] Panel menu yang terbuka (Login, Chat WhatsApp, Tutup tab). */
+.mpanel{
+  width:220px;
+  background:#fff;
+  color:#242422;
+  border:1px solid #e9e9e5;
+  border-radius:16px;
+  box-shadow:0 12px 35px rgba(0,0,0,.10);
+}
+/* [UKURAN][WARNA] Item di dalam panel menu. */
+.mpanel a,.mpanel button{
+  color:#33332f;
+  font-size:14px;
+}
+/* [EFEK] Item menu saat disorot. */
+.mpanel a:hover,.mpanel button:hover{background:#f5f5f2}
+/* [UKURAN][WARNA] Catatan kecil di panel menu. */
+.mnote{color:#85857f}
+/* [WARNA][BENTUK] Kotak pesan ("Belum ada koleksi", error, dll.). */
+.msg{
+  background:#fff;
+  color:#777;
+  border:1px solid #e9e9e5;
+  border-radius:16px;
+}
+
+/* ==================================================================================================
+   BLOK 5 — ★ ADMIN & LOGIN FINAL + RESPONSIF HP — INI YANG BERLAKU untuk halaman #admin.
+   Paling bawah = prioritas tertinggi. Di akhir ada @media(max-width:520px) untuk layar HP.
+   ================================================================================================== */
+
+/* ★ [WARNA] LATAR & TEKS HALAMAN ADMIN (aktif). */
+body.light{
+  background:#f6f6f4;
+  color:#20201f;
+}
+/* ★ [LAYOUT] Lebar maksimum & jarak halaman admin (aktif). */
+#adm{
+  max-width:720px;
+  padding:16px 16px 48px;
+  min-height:100vh;
+}
+/* ★ [WARNA][BENTUK] Kartu putih panel admin & login (aktif). */
+.admin-panel,.login-box{
+  background:#fff;
+  border:1px solid #ecece8;
+  border-radius:24px;
+  box-shadow:0 8px 30px rgba(25,25,20,.035);
+}
+.admin-panel{padding:24px}
+/* ★ [LAYOUT] Kotak login (aktif): max-width, margin atas, padding. */
+.login-box{
+  max-width:420px;
+  margin:clamp(54px,14vh,120px) auto 0;
+  padding:34px;
+}
+/* [UKURAN][WARNA] Judul "Content" & "Login Admin". */
+.ah h2,.login-box h2{color:#20201f}
+/* [UKURAN] Judul "Content". */
+.ah h2{font-size:27px}
+/* [WARNA][BENTUK] Tombol kecil abu-abu (Lihat situs, Keluar, Edit profil, Tambah produk). */
+.ah a,.pill{
+  background:#f1f1ee;
+  color:#292927;
+  border:1px solid #ecece8;
+  border-radius:999px;
+  padding:9px 14px;
+  font-size:13px;
+}
+/* [EFEK] Tombol kecil saat disorot. */
+.ah a:hover,.pill:hover{
+  background:#e9e9e5;
+  border-color:#e2e2dc;
+}
+/* [UKURAN] Foto profil di admin. */
+.me img,.me .av{border:1px solid #ededE9}
+/* [LAYOUT] Garis bawah baris tab Home / Shop admin. */
+.atabs{border-color:#e9e9e5}
+/* [WARNA] Tab admin yang aktif. */
+.atabs button.on{
+  border-color:#242422;
+  color:#242422;
+}
+/* [WARNA][BENTUK] Tombol "Add collection" (abu-abu). */
+.acts button{
+  background:#f0f0ed;
+  border:1px solid #e9e9e5;
+  color:#292927;
+}
+/* [WARNA] Tombol gelap "Add link". */
+.acts button.dk{
+  background:#242422;
+  border-color:#242422;
+  color:#fff;
+}
+/* [EFEK] Tombol gelap saat disorot. */
+.acts button.dk:hover{background:#080808}
+/* [WARNA][BENTUK][JARAK] Baris item (link / koleksi / produk) di admin. */
+.row{
+  background:#fff;
+  border-color:#e9e9e5;
+}
+/* [EFEK] Baris saat disorot. */
+.row:hover{
+  border-color:#d9d9d2;
+  box-shadow:0 5px 16px rgba(0,0,0,.035);
+}
+/* [UKURAN] Thumbnail kecil di baris admin. */
+.row .th{background:#f3f3ef}
+/* [WARNA][BENTUK] Menu kecil ⋯ (Sembunyikan / Edit / Hapus). */
+.row-menu{
+  background:#fff;
+  border-color:#e9e9e5;
+}
+/* [EFEK] Item menu ⋯ saat disorot. */
+.row-menu button:hover{background:#f5f5f2}
+/* [UKURAN][WARNA] Petunjuk "Geser baris untuk mengatur urutan". */
+.drag-hint{color:#92928b}
+/* [UKURAN] Judul "Login Admin". */
+.login-box h2{font-size:27px}
+/* [UKURAN][WARNA] Teks pengantar login. */
+.login-box p{color:#85857f}
+.login-box input[type=email],.login-box input[type=password]{
+  background:#fff;
+  border:1px solid #deded8;
+  border-radius:12px;
+}
+/* [WARNA][BENTUK] Tombol "Masuk" di halaman login. */
+.login-box .go{
+  background:#242422;
+  color:#fff;
+  border-radius:999px;
+  box-shadow:none;
+}
+/* [EFEK] Tombol Masuk saat disorot. */
+.login-box .go:hover{background:#080808}
+/* [WARNA] Tautan "← Kembali ke katalog". */
+.login-box a{color:#777770}
+/* [WARNA][BENTUK] Jendela form Tambah/Edit (link, koleksi, produk, profil). */
+dialog{
+  background:#fff;
+  border-color:#e9e9e5;
+}
+/* [WARNA] Latar gelap di belakang jendela form. */
+dialog::backdrop{
+  background:rgba(24,24,22,.38);
+  backdrop-filter:blur(4px);
+}
+/* Tombol × di pojok jendela form. */
+.dialog-x{
+  background:#f2f2ef;
+  border-color:#e9e9e5;
+}
+/* [WARNA][BENTUK] Tombol Batal. */
+.dl button{background:#f0f0ed}
+/* [WARNA] Tombol Simpan. */
+.dl button.go2{
+  background:#242422;
+  color:#fff;
+}
+/* [WARNA][BENTUK] Semua kolom isian & dropdown di form/login (versi akhir). */
+select,input[type=text],input[type=url],input[type=email],input[type=password],textarea{
+  background:#fff;
+  color:#242422;
+  border-color:#e1e1db;
+}
+/* [WARNA] Garis fokus keyboard (aksesibilitas) — versi akhir. */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid #85857c;
+  outline-offset:3px;
+}
+
+/* ★ TAMPILAN HP (layar ≤ 520px). Berlaku untuk halaman publik (.wrap, .logo, .menu) dan admin (#adm, panel, login). */
+@media(max-width:520px){
+  /* [LAYOUT] Kolom isi halaman publik. max-width = lebar kolom (px). Nilai aktif di Blok 4 (padding HP di Blok 5). */
+  .wrap{padding:66px 16px 36px}
+  /* [UKURAN] Logo profil bulat. Ukuran/bingkai aktif di Blok 4 (96px); HP 86px di Blok 5. */
+  .logo{
+    width:86px;
+    height:86px;
+  }
+  /* [LAYOUT] Posisi tombol menu pojok kanan atas. */
+  .menu{
+    top:12px;
+    right:12px;
+  }
+  /* ★ [LAYOUT] Lebar maksimum & jarak halaman admin (aktif). */
+  #adm{padding:12px 10px 32px}
+  /* [JARAK] Padding panel admin. */
+  .admin-panel{padding:18px 14px}
+  /* ★ [LAYOUT] Kotak login (aktif): max-width, margin atas, padding. */
+  .login-box{
+    margin:9vh auto 0;
+    padding:27px 23px;
+  }
+}
+
+
+/* ==================================================================================================
+   BLOK 6 — ★ TEMA PEACH (banner, wallpaper blur, Space Mono, tombol outline) — PALING BAWAH = BERLAKU
+   Hanya untuk halaman publik (body:not(.light)). Admin tidak terpengaruh.
+   Ubah warna utama di variabel --pc-* di bawah.
+   ================================================================================================== */
+body:not(.light){
+  --pc-ink:#1b1b1b;
+  --pc-line:rgba(27,27,27,.28);
+  --pc-tab-off:#a8948b;
+  --pc-bg:#fbe4d8; /* satu warna latar: ganti hex ini */
+  font-family:"Space Mono",ui-monospace,monospace;
+  color:var(--pc-ink);
+  min-height:100vh;
+  background:var(--pc-bg);
+}
+body:not(.light) .wrap{padding:0 16px 48px}
+body:not(.light) header{position:relative}
+body:not(.light) .logo{
+  width:96px;height:96px;border-radius:50%;object-fit:cover;
+  border:4px solid #fff;
+  box-shadow:0 4px 16px rgba(120,60,40,.15);
+}
+body:not(.light) header{padding-top:56px}
+body:not(.light) h1{
+  font-family:"Space Mono",monospace;
+  font-weight:700;
+  font-size:21px;
+  letter-spacing:0;
+  margin:14px 0 8px;
+  color:var(--pc-ink);
+}
+body:not(.light) .bio{
+  font-family:"Space Mono",monospace;
+  font-size:13px;
+  line-height:1.6;
+  color:var(--pc-ink);
+  margin:0 auto;
+  max-width:360px;
+}
+body:not(.light) .social{margin:18px 0 20px}
+body:not(.light) .social a{color:var(--pc-ink)}
+body:not(.light) .social a svg{width:28px;height:28px}
+/* tab pil: Home putih, Shop coklat transparan */
+body:not(.light) .tabs{
+  background:var(--pc-tab-off);
+  border:0;
+  padding:4px;
+  margin-bottom:22px;
+}
+body:not(.light) .tabs a{
+  font-family:"Space Mono",monospace;
+  font-size:13px;
+  color:#fff;
+  padding:9px 28px;
+}
+body:not(.light) .tabs a.on{
+  background:#fff;
+  color:var(--pc-ink);
+  font-weight:700;
+  box-shadow:none;
+}
+/* kartu = tombol outline transparan + blur */
+body:not(.light) .card{
+  background:rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  border:1px solid var(--pc-line);
+  border-radius:18px;
+  box-shadow:none;
+  text-align:center;
+  color:var(--pc-ink);
+}
+body:not(.light) .card:hover{
+  background:rgba(255,255,255,.35);
+  border-color:var(--pc-ink);
+  transform:translateY(-2px);
+  box-shadow:none;
+}
+body:not(.light) .card .t{font-size:13px;font-weight:700}
+body:not(.light) .card .s{font-size:11px;color:rgba(27,27,27,.6)}
+body:not(.light) .card img.cover{border-radius:12px}
+body:not(.light) .ph{background:rgba(255,255,255,.35)}
+body:not(.light) .msg{
+  background:rgba(255,255,255,.3);
+  border:1px solid var(--pc-line);
+  color:var(--pc-ink);
+}
+body:not(.light) .mbtn{background:rgba(255,255,255,.55);border:1px solid var(--pc-line)}
+body:not(.light) .mpanel{border:1px solid var(--pc-line);font-family:"Space Mono",monospace}
+
+/* ikon sosial: 5 ikon sejajar, yang belum diisi pudar */
+body:not(.light) .social{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+body:not(.light) .social a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body:not(.light) .social a.off{opacity:.3;pointer-events:none}
+
+/* ==================================================================================================
+   BLOK 7 — ★ 2 BACKGROUND: HP (layar penuh) & WEB (kartu di tengah) + BANNER — PALING BAWAH = BERLAKU
+   Gambar diatur dari admin (Edit profil). Tanpa gambar, dipakai warna: --pc-bg (HP/kartu), --pc-bg-web (latar web).
+   ================================================================================================== */
+body:not(.light){
+  --pc-bg-web:#efc9b8;
+  background:var(--bg-mobile-img,none) center/cover no-repeat fixed,var(--pc-bg);
+}
+/* banner */
+body:not(.light) .banner{
+  height:150px;
+  margin:0 -16px;
+  background-size:cover;
+  background-position:center;
+  border-radius:0 0 22px 22px;
+}
+body:not(.light) header.hasbanner{padding-top:0}
+body:not(.light) header.hasbanner .logo{margin-top:-48px;position:relative}
+/* WEB: latar penuh di belakang, isi tampil sebagai kartu bergaya HP di tengah */
+@media (min-width:768px){
+  body:not(.light){
+    background:var(--bg-web-img,none) center/cover no-repeat fixed,var(--pc-bg-web);
+  }
+  body:not(.light) .wrap{
+    max-width:440px;
+    margin:24px auto;
+    min-height:calc(100vh - 48px);
+    border-radius:26px;
+    overflow:hidden;
+    background:var(--bg-mobile-img,none) center/cover no-repeat,var(--pc-bg);
+    box-shadow:0 12px 40px rgba(90,40,20,.18);
+  }
+  body:not(.light) .menu{top:38px;right:calc(50% - 220px + 14px)}
+}
+
+/* ★ HP: banner penuh selebar layar & menempel ke tepi atas (tanpa sudut membulat). Ubah rasio di aspect-ratio (mis. 4/3 = lebih tinggi). */
+@media (max-width:767px){
+  body:not(.light) .wrap{max-width:none;width:100%}
+  body:not(.light) .banner{
+    height:auto;
+    aspect-ratio:16/10;
+    margin:0 -16px;
+    border-radius:0;
+  }
+}
+
+/* ★ BANNER IKUT UKURAN ASLI GAMBAR: selebar layar, tinggi otomatis (tidak terpotong). Berlaku di HP & web. */
+body:not(.light) img.banner{
+  display:block;
+  width:calc(100% + 32px);
+  max-width:none;
+  height:auto;
+  aspect-ratio:auto;
+  margin:0 -16px;
+  object-fit:initial;
+}
+@media (max-width:767px){
+  body:not(.light) img.banner{border-radius:0;aspect-ratio:auto;height:auto}
+}
+
+/* ★ GAMBAR KARTU LINK & KOLEKSI: rasio 1080 × 1350 px (4:5, potret). Ubah angka di aspect-ratio bila perlu. */
+body:not(.light) .card img.cover,
+body:not(.light) .card .ph.cover{
+  width:100%;
+  aspect-ratio:1080/1350;
+  height:auto;
+  object-fit:cover;
+  border-radius:12px;
+}
+
+/* ★ FOTO PRODUK & LINK DI DALAM KOLEKSI: rasio 1080 × 1350 px (4:5), sama dengan kartu di Home/Shop. */
+.prod img,.prod .ph{
+  width:100%;
+  aspect-ratio:1080/1350;
+  height:auto;
+  object-fit:cover;
+}
